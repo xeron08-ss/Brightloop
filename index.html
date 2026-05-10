@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>BrightLoop — Safe Social Media for Kids</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --bg: #0a0a1a;
+  --bg2: #0f0f2a;
+  --surface: rgba(255,255,255,0.05);
+  --surface2: rgba(255,255,255,0.08);
+  --border: rgba(255,255,255,0.1);
+  --text: #f0f0ff;
+  --text2: #a0a0c0;
+  --neon-blue: #00cfff;
+  --neon-purple: #b044ff;
+  --neon-pink: #ff44aa;
+  --neon-cyan: #00ffe0;
+  --neon-green: #44ff88;
+  --neon-yellow: #ffdd44;
+  --grad1: linear-gradient(135deg, #00cfff, #b044ff);
+  --grad2: linear-gradient(135deg, #ff44aa, #b044ff);
+  --grad3: linear-gradient(135deg, #44ff88, #00cfff);
+  --shadow-blue: 0 0 20px rgba(0,207,255,0.25);
+  --shadow-purple: 0 0 20px rgba(176,68,255,0.25);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font-head: 'Baloo 2', cursive;
+  --font-body: 'Nunito', sans-serif;
+  --transition: all 0.3s cubic-bezier(.4,0,.2,1);
+  /* Mobile spacing */
+  --px: 16px;
+  --section-py: 60px;
+}
+[data-theme="light"] {
+  --bg: #f0f4ff;
+  --bg2: #e8eeff;
+  --surface: rgba(255,255,255,0.7);
+  --surface2: rgba(255,255,255,0.9);
+  --border: rgba(0,0,0,0.08);
+  --text: #1a1a3a;
+  --text2: #5a5a8a;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior:smooth; }
+body { font-family:var(--font-body); background:var(--bg); color:var(--text); overflow-x:hidden; font-size:15px; }
+a { text-decoration:none; color:inherit; }
+ul { list-style:none; }
+button { cursor:pointer; border:none; outline:none; font-family:var(--font-body); }
+img { max-width:100%; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--neon-purple); border-radius:2px; }
+
+/* ===== LOADER ===== */
+#loader {
+  position:fixed; inset:0; z-index:9999;
+  background:var(--bg);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition:opacity 0.5s, visibility 0.5s;
+}
+#loader.hidden { opacity:0; visibility:hidden; }
+.loader-logo { font-family:var(--font-head); font-size:2rem; font-weight:800; background:var(--grad1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation:pulse 1s infinite alternate; }
+.loader-bar { width:160px; height:4px; background:var(--surface2); border-radius:2px; margin-top:16px; overflow:hidden; }
+.loader-fill { height:100%; background:var(--grad1); border-radius:2px; animation:loadfill 2s ease-out forwards; }
+@keyframes loadfill { from{width:0} to{width:100%} }
+@keyframes pulse { from{opacity:0.6} to{opacity:1} }
+
+/* ===== PARTICLES ===== */
+#particles { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.particle { position:absolute; border-radius:50%; opacity:0.15; animation:float-particle linear infinite; }
+@keyframes float-particle { 0%{transform:translateY(100vh) scale(0);opacity:0} 10%{opacity:0.2} 90%{opacity:0.15} 100%{transform:translateY(-100px) scale(1);opacity:0} }
+
+/* ===== NAVBAR ===== */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  padding:0 var(--px);
+  display:flex; align-items:center; justify-content:space-between;
+  height:58px;
+  background:rgba(10,10,26,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+[data-theme="light"] nav { background:rgba(240,244,255,0.9); }
+.nav-logo { font-family:var(--font-head); font-size:1.3rem; font-weight:800; background:var(--grad1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; display:flex; align-items:center; gap:6px; }
+.nav-logo .emoji { -webkit-text-fill-color:initial; font-size:1.1rem; }
+.nav-actions { display:flex; align-items:center; gap:8px; }
+.btn-icon { width:38px; height:38px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-size:1rem; display:flex; align-items:center; justify-content:center; transition:var(--transition); }
+.btn-icon:hover { background:var(--grad1); border-color:transparent; }
+.hamburger { display:flex; flex-direction:column; gap:4px; background:none; padding:6px; }
+.hamburger span { width:22px; height:2px; background:var(--text); border-radius:2px; transition:var(--transition); display:block; }
+.hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(4px,4px); }
+.hamburger.open span:nth-child(2) { opacity:0; }
+.hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(4px,-4px); }
+
+/* ===== MOBILE DRAWER ===== */
+.drawer {
+  position:fixed; top:58px; left:0; right:0; bottom:0; z-index:999;
+  background:var(--bg2); transform:translateX(-100%);
+  transition:transform 0.35s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto; padding:20px var(--px);
+  border-right:1px solid var(--border);
+}
+.drawer.open { transform:translateX(0); }
+.drawer a { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:var(--radius-sm); font-weight:700; color:var(--text2); font-size:1rem; margin-bottom:4px; transition:var(--transition); }
+.drawer a:hover, .drawer a:active { background:var(--surface2); color:var(--neon-blue); }
+.drawer-cta { margin-top:20px; width:100%; padding:14px; border-radius:50px; background:var(--grad1); color:white; font-weight:900; font-size:1rem; border:none; cursor:pointer; }
+
+/* ===== SECTION COMMON ===== */
+section { position:relative; z-index:1; padding:var(--section-py) var(--px); }
+.section-label { display:inline-block; padding:5px 14px; border-radius:50px; background:var(--surface2); border:1px solid var(--border); font-size:0.72rem; font-weight:700; color:var(--neon-blue); letter-spacing:2px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-head); font-size:1.75rem; font-weight:800; line-height:1.2; }
+.section-title .highlight { background:var(--grad1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.section-sub { color:var(--text2); font-size:0.9rem; line-height:1.65; margin-top:10px; }
+.center { text-align:center; }
+
+/* ===== HERO ===== */
+#hero {
+  min-height:100svh; display:flex; align-items:center;
+  padding-top:80px; padding-bottom:40px;
+}
+.hero-bg { position:absolute; inset:0; z-index:0; background:radial-gradient(ellipse 100% 60% at 50% 30%, rgba(176,68,255,0.18) 0%, transparent 70%), radial-gradient(ellipse 80% 50% at 10% 80%, rgba(0,207,255,0.1) 0%, transparent 70%); }
+.hero-content { position:relative; z-index:1; width:100%; }
+.hero-badge { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:50px; background:var(--surface2); border:1px solid rgba(0,207,255,0.3); font-size:0.78rem; font-weight:700; color:var(--neon-blue); margin-bottom:18px; }
+.hero-badge .dot { width:7px; height:7px; border-radius:50%; background:var(--neon-green); animation:blink 1.5s infinite; flex-shrink:0; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.hero-mascot { display:flex; justify-content:center; margin-bottom:24px; }
+.mascot-ring { width:140px; height:140px; border-radius:50%; background:conic-gradient(from 0deg, var(--neon-blue), var(--neon-purple), var(--neon-pink), var(--neon-cyan), var(--neon-blue)); padding:3px; animation:spin 6s linear infinite; }
+.mascot-inner { width:100%; height:100%; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; animation:spin-reverse 6s linear infinite; }
+.mascot-emoji { font-size:4rem; animation:bob 3s ease-in-out infinite; display:block; }
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+@keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+@keyframes spin-reverse { from{transform:rotate(0)} to{transform:rotate(-360deg)} }
+.hero-title { font-family:var(--font-head); font-size:2.1rem; font-weight:900; line-height:1.15; margin-bottom:14px; }
+.hero-title .grad1 { background:var(--grad1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.hero-title .grad2 { background:var(--grad2); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.hero-sub { font-size:0.95rem; color:var(--text2); margin-bottom:20px; line-height:1.6; }
+.hero-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+.hero-tag { padding:5px 12px; border-radius:50px; font-size:0.8rem; font-weight:700; border:1px solid var(--border); background:var(--surface); color:var(--text2); }
+.hero-btns { display:flex; gap:10px; flex-direction:column; }
+.btn-primary { padding:15px 24px; border-radius:50px; background:var(--grad1); color:white; font-weight:800; font-size:1rem; box-shadow:var(--shadow-blue); transition:var(--transition); text-align:center; width:100%; border:none; cursor:pointer; font-family:var(--font-body); }
+.btn-primary:active { transform:scale(0.97); }
+.btn-outline { padding:14px 24px; border-radius:50px; background:transparent; border:2px solid var(--border); color:var(--text); font-weight:800; font-size:1rem; transition:var(--transition); text-align:center; width:100%; cursor:pointer; font-family:var(--font-body); }
+.btn-outline:active { border-color:var(--neon-blue); color:var(--neon-blue); }
+.hero-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:30px; }
+.hero-stat { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 8px; text-align:center; }
+.hero-stat .num { font-family:var(--font-head); font-size:1.3rem; font-weight:900; background:var(--grad1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; display:block; }
+.hero-stat .label { font-size:0.7rem; color:var(--text2); font-weight:600; }
+
+/* ===== ABOUT ===== */
+#about { padding-top:50px; padding-bottom:50px; background:var(--bg2); }
+.about-values { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+.value-card { padding:16px 12px; border-radius:var(--radius-sm); background:var(--surface); border:1px solid var(--border); text-align:center; }
+.value-icon { font-size:1.6rem; margin-bottom:6px; display:block; }
+.value-name { font-weight:800; font-size:0.82rem; }
+.about-nums { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+.av-card { padding:18px 12px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); text-align:center; }
+.av-card .icon { font-size:1.8rem; margin-bottom:6px; display:block; }
+.av-card .num { font-family:var(--font-head); font-size:1.5rem; font-weight:900; background:var(--grad1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.av-card .lbl { font-size:0.72rem; color:var(--text2); font-weight:600; }
+
+/* ===== FEATURES ===== */
+#features { padding-top:50px; padding-bottom:50px; }
+.features-scroll { display:flex; gap:14px; overflow-x:auto; padding-bottom:12px; margin-top:24px; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x mandatory; }
+.features-scroll::-webkit-scrollbar { display:none; }
+.feat-card { min-width:220px; padding:22px 18px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); flex-shrink:0; scroll-snap-align:start; transition:var(--transition); }
+.feat-card:active { transform:scale(0.97); border-color:var(--neon-blue); }
+.feat-icon { font-size:2rem; margin-bottom:12px; display:block; }
+.feat-title { font-family:var(--font-head); font-size:1rem; font-weight:800; margin-bottom:6px; }
+.feat-desc { font-size:0.82rem; color:var(--text2); line-height:1.55; }
+.feat-tag { display:inline-block; margin-top:10px; padding:3px 10px; border-radius:50px; font-size:0.7rem; font-weight:700; background:var(--surface2); color:var(--neon-cyan); border:1px solid rgba(0,255,224,0.2); }
+.scroll-hint { display:flex; align-items:center; gap:6px; color:var(--text2); font-size:0.78rem; margin-top:8px; font-weight:600; }
+
+/* ===== FEATURES GRID (static cards for key features) ===== */
+.features-grid-mobile { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+.feat-card-sm { padding:16px 14px; border-radius:var(--radius-sm); background:var(--surface); border:1px solid var(--border); }
+.feat-card-sm .feat-icon { font-size:1.5rem; margin-bottom:8px; }
+.feat-card-sm .feat-title { font-size:0.88rem; font-weight:800; }
+.feat-card-sm .feat-desc { font-size:0.76rem; color:var(--text2); line-height:1.5; margin-top:4px; }
+
+/* ===== REELS ===== */
+#reels { padding-top:50px; padding-bottom:50px; background:var(--bg2); }
+.reel-cats-scroll { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin:16px 0; scrollbar-width:none; }
+.reel-cats-scroll::-webkit-scrollbar { display:none; }
+.reel-cat { padding:7px 16px; border-radius:50px; font-size:0.82rem; font-weight:700; background:var(--surface2); border:1px solid var(--border); color:var(--text2); cursor:pointer; transition:var(--transition); white-space:nowrap; flex-shrink:0; }
+.reel-cat.active { background:var(--grad1); color:white; border-color:transparent; }
+.reels-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px; }
+.reel-card { border-radius:var(--radius); overflow:hidden; background:var(--surface2); border:1px solid var(--border); position:relative; cursor:pointer; aspect-ratio:9/16; }
+.reel-card:active { transform:scale(0.97); }
+.reel-thumb { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:3.5rem; }
+.reel-overlay { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 55%); padding:12px; display:flex; flex-direction:column; justify-content:flex-end; }
+.reel-safe { position:absolute; top:8px; right:8px; background:var(--neon-green); color:#000; font-size:0.6rem; font-weight:900; padding:2px 7px; border-radius:50px; letter-spacing:1px; }
+.reel-play-btn { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.2); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+.reel-title { font-weight:800; font-size:0.8rem; margin-bottom:4px; line-height:1.3; }
+.reel-meta { display:flex; gap:8px; font-size:0.7rem; color:rgba(255,255,255,0.7); }
+.reel-creator { font-size:0.7rem; color:var(--neon-cyan); font-weight:700; }
+.reel-duration { position:absolute; bottom:68px; right:8px; background:rgba(0,0,0,0.6); font-size:0.65rem; padding:2px 5px; border-radius:4px; color:white; }
+
+/* ===== CHALLENGES ===== */
+#challenges { padding-top:50px; padding-bottom:50px; }
+.challenge-list { display:flex; flex-direction:column; gap:10px; margin-top:24px; }
+.challenge-card { padding:16px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; gap:12px; cursor:pointer; transition:var(--transition); }
+.challenge-card:active { transform:scale(0.98); border-color:var(--neon-purple); }
+.ch-icon { width:46px; height:46px; border-radius:var(--radius-sm); background:var(--grad1); display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; }
+.ch-info { flex:1; min-width:0; }
+.ch-title { font-weight:800; font-size:0.88rem; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ch-xp { font-size:0.76rem; color:var(--neon-yellow); font-weight:700; }
+.ch-bar-wrap { height:5px; background:var(--surface2); border-radius:3px; margin-top:6px; overflow:hidden; }
+.ch-bar { height:100%; border-radius:3px; background:var(--grad1); }
+.ch-status { font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:50px; white-space:nowrap; }
+.ch-status.active { background:rgba(68,255,136,0.15); color:var(--neon-green); }
+.ch-status.new { background:rgba(0,207,255,0.15); color:var(--neon-blue); }
+
+/* Level Panel */
+.level-panel { margin-top:24px; padding:20px; border-radius:var(--radius); background:var(--surface); border:1px solid rgba(176,68,255,0.2); }
+.level-top { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
+.level-ring-sm { width:72px; height:72px; border-radius:50%; background:conic-gradient(var(--neon-purple) 75%, var(--surface2) 75%); display:flex; align-items:center; justify-content:center; position:relative; flex-shrink:0; }
+.level-ring-sm::before { content:''; position:absolute; inset:7px; border-radius:50%; background:var(--bg2); }
+.level-num { position:relative; z-index:1; font-family:var(--font-head); font-size:1.5rem; font-weight:900; color:var(--neon-purple); }
+.level-info .name { font-family:var(--font-head); font-weight:800; font-size:1rem; }
+.level-info .xp { font-size:0.78rem; color:var(--text2); margin-top:3px; }
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.stat-box { padding:10px 6px; border-radius:var(--radius-sm); background:var(--surface2); text-align:center; }
+.stat-box .val { font-family:var(--font-head); font-size:0.95rem; font-weight:900; }
+.stat-box .lbl { font-size:0.65rem; color:var(--text2); font-weight:600; }
+.badges-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+.badge { width:40px; height:40px; border-radius:50%; background:var(--surface2); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+
+/* Leaderboard */
+.leaderboard { margin-top:16px; }
+.lb-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius-sm); margin-bottom:6px; background:var(--surface2); }
+.lb-rank { font-family:var(--font-head); font-weight:900; font-size:0.85rem; width:18px; color:var(--text2); }
+.lb-rank.gold { color:#ffd700; }
+.lb-rank.silver { color:#c0c0c0; }
+.lb-rank.bronze { color:#cd7f32; }
+.lb-avatar { font-size:1.3rem; }
+.lb-name { flex:1; font-weight:700; font-size:0.85rem; }
+.lb-xp { font-size:0.75rem; font-weight:800; color:var(--neon-yellow); }
+
+/* ===== COMMUNITY ===== */
+#community { padding-top:50px; padding-bottom:50px; background:var(--bg2); }
+.community-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:24px; }
+.post-card { border-radius:var(--radius); overflow:hidden; background:var(--surface); border:1px solid var(--border); transition:var(--transition); }
+.post-card:active { transform:scale(0.98); }
+.post-thumb { height:120px; display:flex; align-items:center; justify-content:center; font-size:3rem; }
+.post-body { padding:12px; }
+.post-profile { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.post-avatar { width:30px; height:30px; border-radius:50%; background:var(--grad1); display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0; }
+.post-name { font-weight:800; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.post-handle { font-size:0.68rem; color:var(--text2); }
+.post-title { font-weight:700; font-size:0.82rem; margin-bottom:6px; line-height:1.3; }
+.post-cats { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px; }
+.post-cat { font-size:0.65rem; font-weight:700; padding:2px 7px; border-radius:50px; background:var(--surface2); color:var(--neon-cyan); border:1px solid rgba(0,255,224,0.2); }
+.post-footer { display:flex; gap:10px; color:var(--text2); font-size:0.76rem; }
+.post-footer span { display:flex; align-items:center; gap:3px; }
+
+/* ===== SAFETY ===== */
+#safety { padding-top:50px; padding-bottom:50px; }
+.safety-scanner { background:var(--bg2); border-radius:var(--radius); padding:16px; border:1px solid rgba(0,207,255,0.3); margin-top:24px; position:relative; overflow:hidden; }
+.scanner-line { position:absolute; left:0; right:0; height:2px; background:linear-gradient(to right, transparent, var(--neon-cyan), transparent); animation:scan 2s linear infinite; }
+@keyframes scan { 0%{top:0} 100%{top:100%} }
+.scanner-title { font-size:0.75rem; color:var(--neon-cyan); font-weight:700; margin-bottom:10px; letter-spacing:1px; }
+.scanner-item { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:0.8rem; }
+.scanner-item:last-child { border:none; }
+.scanner-badge { font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:50px; white-space:nowrap; margin-left:8px; }
+.safe-badge { background:rgba(68,255,136,0.15); color:var(--neon-green); }
+.block-badge { background:rgba(255,68,68,0.15); color:#ff4444; }
+.warn-badge { background:rgba(255,221,68,0.15); color:var(--neon-yellow); }
+.ai-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.ai-stat { padding:14px; border-radius:var(--radius-sm); background:var(--surface2); text-align:center; }
+.ai-stat .perc { font-family:var(--font-head); font-size:1.5rem; font-weight:900; color:var(--neon-green); }
+.ai-stat .desc { font-size:0.72rem; color:var(--text2); font-weight:600; margin-top:2px; }
+.safety-features { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
+.safety-feat { display:flex; align-items:flex-start; gap:12px; padding:14px; border-radius:var(--radius-sm); background:var(--surface); border:1px solid var(--border); }
+.safety-feat-icon { font-size:1.5rem; flex-shrink:0; }
+.safety-feat-body h4 { font-weight:800; font-size:0.88rem; margin-bottom:3px; }
+.safety-feat-body p { font-size:0.8rem; color:var(--text2); line-height:1.55; }
+
+/* ===== STORIES ===== */
+#stories { padding-top:50px; padding-bottom:50px; background:var(--bg2); }
+.stories-scroll { display:flex; gap:14px; overflow-x:auto; padding-bottom:12px; margin-top:24px; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x mandatory; }
+.stories-scroll::-webkit-scrollbar { display:none; }
+.story-card { min-width:260px; padding:20px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); flex-shrink:0; scroll-snap-align:start; }
+.story-avatar { font-size:2.5rem; margin-bottom:10px; display:block; }
+.story-name { font-family:var(--font-head); font-size:1.1rem; font-weight:800; color:var(--neon-blue); }
+.story-role { font-size:0.76rem; color:var(--text2); margin-bottom:8px; font-weight:600; }
+.story-desc { font-size:0.82rem; color:var(--text2); line-height:1.6; margin-bottom:10px; }
+.story-quote { font-style:italic; color:var(--text); font-size:0.84rem; padding:8px 12px; border-left:3px solid var(--neon-purple); background:var(--surface2); border-radius:0 var(--radius-sm) var(--radius-sm) 0; }
+
+/* ===== PARENT DASHBOARD ===== */
+#parents { padding-top:50px; padding-bottom:50px; }
+.parent-features { display:flex; flex-direction:column; gap:10px; margin-top:24px; }
+.parent-feat { padding:16px; border-radius:var(--radius-sm); background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+.pf-icon { font-size:1.4rem; width:42px; height:42px; border-radius:var(--radius-sm); background:var(--surface2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pf-text h4 { font-weight:800; font-size:0.88rem; margin-bottom:2px; }
+.pf-text p { font-size:0.78rem; color:var(--text2); }
+.parent-dashboard { margin-top:20px; padding:20px; border-radius:var(--radius); background:var(--surface); border:1px solid rgba(0,207,255,0.2); }
+.dash-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.dash-title { font-family:var(--font-head); font-weight:800; font-size:1rem; }
+.dash-live { display:flex; align-items:center; gap:5px; font-size:0.76rem; color:var(--neon-green); font-weight:700; }
+.dash-live-dot { width:7px; height:7px; border-radius:50%; background:var(--neon-green); animation:blink 1.5s infinite; }
+.child-card { display:flex; align-items:center; gap:12px; padding:14px; border-radius:var(--radius-sm); background:var(--surface2); margin-bottom:12px; }
+.child-ava { font-size:2rem; }
+.child-info { flex:1; min-width:0; }
+.child-name { font-weight:800; font-size:0.88rem; margin-bottom:2px; }
+.child-status { font-size:0.75rem; color:var(--neon-green); font-weight:700; }
+.screen-bar { height:6px; border-radius:3px; background:var(--surface); overflow:hidden; margin-top:6px; }
+.screen-fill { height:100%; background:var(--grad3); border-radius:3px; }
+.screen-label { display:flex; justify-content:space-between; font-size:0.68rem; color:var(--text2); margin-top:3px; }
+.dash-charts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+.dash-chart { padding:12px; border-radius:var(--radius-sm); background:var(--surface2); }
+.dash-chart-title { font-size:0.68rem; color:var(--text2); font-weight:700; margin-bottom:8px; letter-spacing:1px; text-transform:uppercase; }
+.mini-bars { display:flex; align-items:flex-end; gap:3px; height:50px; }
+.mini-bar { flex:1; border-radius:3px 3px 0 0; background:var(--grad1); min-height:4px; }
+.mood-items { display:flex; flex-direction:column; gap:5px; }
+.mood-item { display:flex; align-items:center; gap:6px; font-size:0.75rem; }
+.mood-bar-wrap { flex:1; height:7px; background:var(--surface); border-radius:4px; overflow:hidden; }
+.mood-bar { height:100%; border-radius:4px; }
+
+/* ===== COUNTERS ===== */
+#counters { padding-top:50px; padding-bottom:50px; background:var(--bg2); }
+.counters-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.counter-card { padding:20px 14px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); text-align:center; }
+.counter-icon { font-size:1.8rem; margin-bottom:8px; display:block; }
+.counter-num { font-family:var(--font-head); font-size:2rem; font-weight:900; background:var(--grad1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; display:block; }
+.counter-label { color:var(--text2); font-size:0.78rem; font-weight:600; margin-top:5px; }
+
+/* ===== PRICING ===== */
+#pricing { padding-top:50px; padding-bottom:50px; }
+.pricing-scroll { display:flex; gap:14px; overflow-x:auto; padding-bottom:12px; margin-top:24px; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x mandatory; }
+.pricing-scroll::-webkit-scrollbar { display:none; }
+.price-card { min-width:260px; padding:24px 20px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); flex-shrink:0; scroll-snap-align:start; position:relative; overflow:hidden; }
+.price-card.popular { border-color:var(--neon-blue); box-shadow:var(--shadow-blue); }
+.price-card.popular::before { content:'Most Popular'; position:absolute; top:14px; right:-30px; background:var(--grad1); color:white; font-size:0.68rem; font-weight:900; padding:4px 44px; transform:rotate(45deg); }
+.price-name { font-family:var(--font-head); font-size:1rem; font-weight:800; margin-bottom:8px; }
+.price-amount { font-family:var(--font-head); font-size:2.5rem; font-weight:900; }
+.price-amount span { font-size:0.9rem; color:var(--text2); font-weight:600; }
+.price-period { font-size:0.78rem; color:var(--text2); margin-bottom:18px; }
+.price-features { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.price-feat { display:flex; align-items:center; gap:8px; font-size:0.84rem; }
+.price-feat .check { color:var(--neon-green); }
+.price-feat .cross { color:var(--text2); }
+
+/* ===== TESTIMONIALS ===== */
+#testimonials { padding-top:50px; padding-bottom:50px; background:var(--bg2); }
+.test-scroll { display:flex; gap:14px; overflow-x:auto; padding-bottom:12px; margin-top:24px; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x mandatory; }
+.test-scroll::-webkit-scrollbar { display:none; }
+.test-card { min-width:270px; padding:22px 18px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); flex-shrink:0; scroll-snap-align:start; }
+.test-stars { color:var(--neon-yellow); font-size:0.85rem; margin-bottom:12px; }
+.test-text { font-size:0.85rem; color:var(--text2); line-height:1.65; margin-bottom:16px; font-style:italic; }
+.test-profile { display:flex; align-items:center; gap:10px; }
+.test-ava { font-size:1.8rem; }
+.test-name { font-weight:800; font-size:0.85rem; }
+.test-role { font-size:0.72rem; color:var(--text2); }
+
+/* ===== FAQ ===== */
+#faq { padding-top:50px; padding-bottom:50px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; margin-top:24px; }
+.faq-item { border-radius:var(--radius-sm); background:var(--surface); border:1px solid var(--border); overflow:hidden; }
+.faq-q { padding:16px 18px; font-weight:800; font-size:0.9rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:12px; user-select:none; }
+.faq-icon { font-size:1.1rem; transition:transform 0.3s; flex-shrink:0; }
+.faq-item.open .faq-icon { transform:rotate(45deg); }
+.faq-a { padding:0 18px 16px; font-size:0.84rem; color:var(--text2); line-height:1.65; display:none; }
+.faq-item.open .faq-a { display:block; }
+
+/* ===== NEWSLETTER ===== */
+#newsletter { padding-top:50px; padding-bottom:50px; }
+.newsletter-box { padding:36px 24px; border-radius:var(--radius); background:var(--grad1); position:relative; overflow:hidden; text-align:center; }
+.newsletter-box::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.15), transparent 60%); }
+.newsletter-box h2 { font-family:var(--font-head); font-size:1.6rem; font-weight:900; color:white; margin-bottom:8px; position:relative; }
+.newsletter-box p { color:rgba(255,255,255,0.85); font-size:0.9rem; margin-bottom:20px; position:relative; }
+.nl-form { display:flex; flex-direction:column; gap:10px; position:relative; }
+.nl-input { padding:13px 18px; border-radius:50px; border:2px solid rgba(255,255,255,0.3); background:rgba(255,255,255,0.15); color:white; font-family:var(--font-body); font-size:0.95rem; outline:none; }
+.nl-input::placeholder { color:rgba(255,255,255,0.7); }
+.nl-btn { padding:13px; border-radius:50px; background:white; color:#6600cc; font-weight:900; font-size:0.95rem; border:none; cursor:pointer; font-family:var(--font-body); }
+
+/* ===== APP DOWNLOAD ===== */
+#app { padding-top:50px; padding-bottom:50px; background:var(--bg2); }
+.app-btns { display:flex; flex-direction:column; gap:10px; margin-top:24px; }
+.app-btn { padding:14px 20px; border-radius:var(--radius-sm); background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; gap:12px; cursor:pointer; transition:var(--transition); }
+.app-btn:active { border-color:var(--neon-blue); transform:scale(0.98); }
+.app-btn-icon { font-size:1.8rem; }
+.app-btn-text .store { font-size:0.7rem; color:var(--text2); }
+.app-btn-text .name { font-weight:800; font-size:0.95rem; }
+
+/* ===== COUNTERS SECTION ===== */
+#counters .section-label, #counters .section-title, #counters .section-sub { display:none; }
+
+/* ===== FOOTER ===== */
+footer { padding:40px var(--px) 24px; background:var(--bg2); border-top:1px solid var(--border); }
+.footer-brand { margin-bottom:28px; }
+.footer-logo { font-family:var(--font-head); font-size:1.3rem; font-weight:800; background:var(--grad1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; display:block; margin-bottom:10px; }
+.footer-brand p { color:var(--text2); font-size:0.84rem; line-height:1.65; margin-bottom:14px; }
+.footer-socials { display:flex; gap:8px; }
+.social-btn { width:36px; height:36px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:0.95rem; }
+.footer-links { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px; }
+.footer-col h4 { font-weight:800; margin-bottom:10px; font-size:0.88rem; }
+.footer-col a { display:block; color:var(--text2); font-size:0.82rem; margin-bottom:8px; }
+.footer-bottom { padding-top:20px; border-top:1px solid var(--border); }
+.footer-bottom p { color:var(--text2); font-size:0.76rem; margin-bottom:10px; }
+.footer-badges { display:flex; gap:6px; flex-wrap:wrap; }
+.f-badge { padding:3px 10px; border-radius:50px; font-size:0.68rem; font-weight:700; background:var(--surface2); color:var(--neon-green); border:1px solid rgba(68,255,136,0.2); }
+
+/* ===== NOTIFICATION ===== */
+.notif-container { position:fixed; top:66px; right:12px; left:12px; z-index:2000; display:flex; flex-direction:column; gap:6px; pointer-events:none; }
+.notif { padding:12px 14px; border-radius:var(--radius-sm); background:var(--surface2); backdrop-filter:blur(20px); border:1px solid var(--border); display:flex; align-items:center; gap:10px; animation:notifIn 0.3s ease; box-shadow:0 8px 24px rgba(0,0,0,0.4); }
+@keyframes notifIn { from{transform:translateY(-20px);opacity:0} to{transform:translateY(0);opacity:1} }
+.notif-icon { font-size:1.2rem; }
+.notif-text .title { font-weight:800; font-size:0.84rem; margin-bottom:1px; }
+.notif-text .sub { font-size:0.74rem; color:var(--text2); }
+
+/* ===== BRIGHTY AI ===== */
+.brighty-btn { position:fixed; bottom:24px; right:20px; z-index:1001; width:58px; height:58px; border-radius:50%; background:var(--grad1); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.6rem; box-shadow:0 0 20px rgba(0,207,255,0.4); animation:bob 3s ease-in-out infinite; }
+.brighty-pulse { position:absolute; inset:-6px; border-radius:50%; border:2px solid rgba(0,207,255,0.3); animation:pulse-ring 2s infinite; }
+@keyframes pulse-ring { 0%{transform:scale(1);opacity:1} 100%{transform:scale(1.4);opacity:0} }
+.brighty-chat { position:fixed; bottom:0; left:0; right:0; z-index:1002; border-radius:var(--radius) var(--radius) 0 0; overflow:hidden; background:var(--bg2); border:1px solid rgba(0,207,255,0.3); border-bottom:none; box-shadow:0 -20px 60px rgba(0,0,0,0.5); display:none; flex-direction:column; max-height:75svh; animation:slideUpChat 0.3s ease; }
+.brighty-chat.open { display:flex; }
+@keyframes slideUpChat { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.brighty-header { padding:14px 18px; background:var(--grad1); display:flex; align-items:center; gap:10px; }
+.brighty-ava { font-size:1.6rem; }
+.brighty-name { font-weight:800; font-size:0.95rem; color:white; }
+.brighty-sub { font-size:0.72rem; color:rgba(255,255,255,0.8); }
+.brighty-close { margin-left:auto; background:rgba(255,255,255,0.2); border:none; color:white; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:0.9rem; flex-shrink:0; }
+.brighty-msgs { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:8px; -webkit-overflow-scrolling:touch; }
+.msg { max-width:85%; padding:9px 13px; border-radius:var(--radius-sm); font-size:0.86rem; line-height:1.5; }
+.msg.ai { background:var(--surface2); border:1px solid var(--border); align-self:flex-start; border-radius:4px var(--radius-sm) var(--radius-sm) var(--radius-sm); }
+.msg.user { background:var(--grad1); color:white; align-self:flex-end; border-radius:var(--radius-sm) 4px var(--radius-sm) var(--radius-sm); }
+.brighty-suggestions { padding:0 14px 10px; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+.brighty-suggestions::-webkit-scrollbar { display:none; }
+.sug-btn { padding:6px 12px; border-radius:50px; background:var(--surface2); border:1px solid var(--border); font-size:0.76rem; font-weight:700; color:var(--text2); cursor:pointer; white-space:nowrap; flex-shrink:0; font-family:var(--font-body); }
+.brighty-input-row { padding:10px 14px; border-top:1px solid var(--border); display:flex; gap:8px; padding-bottom:max(10px, env(safe-area-inset-bottom)); }
+.brighty-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:50px; padding:10px 14px; color:var(--text); font-size:0.88rem; font-family:var(--font-body); outline:none; }
+.brighty-send { width:40px; height:40px; border-radius:50%; background:var(--grad1); color:white; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.95rem; flex-shrink:0; }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:900; background:var(--bg2); border-top:1px solid var(--border); display:flex; padding:6px 0 max(6px, env(safe-area-inset-bottom)); backdrop-filter:blur(20px); }
+.bottom-nav a { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 0; color:var(--text2); font-size:0.64rem; font-weight:700; text-decoration:none; transition:color 0.2s; }
+.bottom-nav a .icon { font-size:1.3rem; display:block; }
+.bottom-nav a.active, .bottom-nav a:active { color:var(--neon-blue); }
+/* push last section above bottom nav */
+body { padding-bottom:60px; }
+
+/* ===== BACK TO TOP ===== */
+.back-to-top { position:fixed; bottom:88px; right:20px; z-index:899; width:42px; height:42px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:1.1rem; cursor:pointer; opacity:0; transition:opacity 0.3s; }
+.back-to-top.visible { opacity:1; }
+
+/* hide brighty btn when chat open to avoid overlap with bottom nav */
+.brighty-chat.open ~ .bottom-nav { display:none; }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">✨ BrightLoop</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- NOTIFICATIONS -->
+<div class="notif-container" id="notifContainer"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo"><span class="emoji">🌟</span>BrightLoop</div>
+  <div class="nav-actions">
+    <button class="btn-icon" onclick="toggleTheme()" id="themeToggle" title="Toggle Theme">🌙</button>
+    <button class="btn-icon hamburger" id="hamburger" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <a href="#hero" onclick="closeDrawer()">🏠 Home</a>
+  <a href="#about" onclick="closeDrawer()">ℹ️ About</a>
+  <a href="#features" onclick="closeDrawer()">⚡ Features</a>
+  <a href="#reels" onclick="closeDrawer()">🎬 Reels</a>
+  <a href="#challenges" onclick="closeDrawer()">🏆 Challenges</a>
+  <a href="#community" onclick="closeDrawer()">🎨 Community</a>
+  <a href="#parents" onclick="closeDrawer()">👨‍👩‍👧 Parents</a>
+  <a href="#safety" onclick="closeDrawer()">🛡️ Safety</a>
+  <a href="#pricing" onclick="closeDrawer()">💎 Pricing</a>
+  <button class="drawer-cta" onclick="closeDrawer(); showNotif('🚀','Welcome!','Your journey starts now ✨')">🚀 Get Started Free</button>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-mascot">
+      <div class="mascot-ring">
+        <div class="mascot-inner">
+          <span class="mascot-emoji">🦋</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-badge"><div class="dot"></div>AI Safety Shield 2.0 is live!</div>
+    <h1 class="hero-title">
+      Safe Social Media<br>
+      <span class="grad1">for Kids</span> &amp;<br>
+      <span class="grad2">Teens</span>
+    </h1>
+    <p class="hero-sub">A magical world where young minds <strong>learn, create, grow</strong>, and inspire — completely free from toxic content.</p>
+    <div class="hero-tags">
+      <span class="hero-tag">✨ Learn</span>
+      <span class="hero-tag">🎨 Create</span>
+      <span class="hero-tag">🚀 Grow</span>
+      <span class="hero-tag">🛡️ Safe</span>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="showNotif('🚀','Welcome to BrightLoop!','Your journey starts now ✨')">🚀 Get Started Free</button>
+      <button class="btn-outline" onclick="showNotif('🎬','Watch Demo','Loading the BrightLoop experience...')">▶️ Watch Demo</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="num counter-anim" data-target="2000000">2M+</span><span class="label">Active Kids</span></div>
+      <div class="hero-stat"><span class="num counter-anim" data-target="50000">50K+</span><span class="label">Safe Reels</span></div>
+      <div class="hero-stat"><span class="num counter-anim" data-target="99">99%</span><span class="label">Safe Rate</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">About BrightLoop</div>
+  <h2 class="section-title">Built for the <span class="highlight">Next Generation</span></h2>
+  <p class="section-sub">BrightLoop is a safe, educational, and creative social platform for kids and teenagers. Our AI-powered safety system and expert-designed learning paths make us the most trusted platform for young minds worldwide.</p>
+  <div class="about-values">
+    <div class="value-card"><span class="value-icon">🛡️</span><div class="value-name">100% Safe</div></div>
+    <div class="value-card"><span class="value-icon">🎓</span><div class="value-name">Educational</div></div>
+    <div class="value-card"><span class="value-icon">🎨</span><div class="value-name">Creative</div></div>
+    <div class="value-card"><span class="value-icon">🌍</span><div class="value-name">Inclusive</div></div>
+  </div>
+  <div class="about-nums">
+    <div class="av-card"><span class="icon">🌍</span><div class="num">180+</div><div class="lbl">Countries</div></div>
+    <div class="av-card" style="background:var(--grad1)"><span class="icon">👧</span><div class="num" style="-webkit-text-fill-color:white">2M+</div><div class="lbl" style="color:rgba(255,255,255,0.8)">Kids</div></div>
+    <div class="av-card" style="background:var(--grad2)"><span class="icon">🏆</span><div class="num" style="-webkit-text-fill-color:white">50+</div><div class="lbl" style="color:rgba(255,255,255,0.8)">Awards</div></div>
+    <div class="av-card"><span class="icon">⭐</span><div class="num">4.9</div><div class="lbl">Rating</div></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">Platform Features</div>
+  <h2 class="section-title">Everything to Help Kids <span class="highlight">Thrive</span></h2>
+  <p class="section-sub">20 powerful features for the safest, most enriching digital experience</p>
+  <div class="scroll-hint">👈 Swipe to explore features</div>
+  <div class="features-scroll" id="featuresScroll">
+    <div class="feat-card"><span class="feat-icon">🎬</span><div class="feat-title">Positive Reels</div><div class="feat-desc">AI-curated videos that inspire, educate, and entertain — zero toxic content.</div><span class="feat-tag">AI Curated</span></div>
+    <div class="feat-card"><span class="feat-icon">🛡️</span><div class="feat-title">AI Safe Filtering</div><div class="feat-desc">Real-time AI scans every comment and post to ensure a bully-free environment.</div><span class="feat-tag">99.9% Accuracy</span></div>
+    <div class="feat-card"><span class="feat-icon">🎨</span><div class="feat-title">Creative Community</div><div class="feat-desc">Share drawings, LEGO builds, science projects with peers who cheer you on.</div><span class="feat-tag">Safe Sharing</span></div>
+    <div class="feat-card"><span class="feat-icon">🏆</span><div class="feat-title">Daily Challenges</div><div class="feat-desc">Fun character-building challenges that earn XP, coins, and badges.</div><span class="feat-tag">Gamified</span></div>
+    <div class="feat-card"><span class="feat-icon">📚</span><div class="feat-title">Skill Learning Paths</div><div class="feat-desc">Structured journeys for coding, art, music, science, and emotional intelligence.</div><span class="feat-tag">Expert Designed</span></div>
+    <div class="feat-card"><span class="feat-icon">👨‍👩‍👧</span><div class="feat-title">Parent Dashboard</div><div class="feat-desc">Full visibility and control — screen time, content, and activity reports.</div><span class="feat-tag">Parental Control</span></div>
+    <div class="feat-card"><span class="feat-icon">🤖</span><div class="feat-title">Brighty AI Assistant</div><div class="feat-desc">Your friendly AI guide who motivates, answers questions, and celebrates wins.</div><span class="feat-tag">Always Safe</span></div>
+    <div class="feat-card"><span class="feat-icon">😊</span><div class="feat-title">Mood Tracking</div><div class="feat-desc">Daily mood check-ins with gentle activities tailored to how a child feels.</div><span class="feat-tag">Wellness</span></div>
+    <div class="feat-card"><span class="feat-icon">🌏</span><div class="feat-title">40+ Languages</div><div class="feat-desc">BrightLoop supports Hindi, Spanish, Arabic, Mandarin, and many more.</div><span class="feat-tag">Global</span></div>
+    <div class="feat-card"><span class="feat-icon">📱</span><div class="feat-title">Screen Time Tracking</div><div class="feat-desc">Healthy usage insights with fun nudges to take breaks and move.</div><span class="feat-tag">Balance First</span></div>
+  </div>
+</section>
+
+<!-- REELS -->
+<section id="reels">
+  <div class="section-label">Positive Reels</div>
+  <h2 class="section-title">Watch. Learn. <span class="highlight">Get Inspired.</span></h2>
+  <p class="section-sub">Every reel is AI-verified and parent-approved.</p>
+  <div class="reel-cats-scroll">
+    <button class="reel-cat active">All</button>
+    <button class="reel-cat">🌟 Motivation</button>
+    <button class="reel-cat">🔬 Science</button>
+    <button class="reel-cat">❤️ Kindness</button>
+    <button class="reel-cat">🎨 Drawing</button>
+    <button class="reel-cat">⚡ Fitness</button>
+    <button class="reel-cat">📜 History</button>
+    <button class="reel-cat">💡 Creativity</button>
+  </div>
+  <div class="reels-grid" id="reelsGrid"></div>
+</section>
+
+<!-- CHALLENGES -->
+<section id="challenges">
+  <div class="section-label">Challenge System</div>
+  <h2 class="section-title">Level Up Your <span class="highlight">Real Life</span></h2>
+  <p class="section-sub">Complete daily challenges, earn XP, and unlock your best self.</p>
+  <div class="challenge-list" id="challengeList"></div>
+  <div class="level-panel">
+    <div class="level-top">
+      <div class="level-ring-sm"><span class="level-num">12</span></div>
+      <div class="level-info">
+        <div class="name">Champion Explorer</div>
+        <div class="xp">2,340 / 3,000 XP to Level 13</div>
+        <div class="ch-bar-wrap" style="margin-top:8px;"><div class="ch-bar" style="width:78%"></div></div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="val" style="color:var(--neon-yellow)">🔥 14</div><div class="lbl">Streak</div></div>
+      <div class="stat-box"><div class="val" style="color:var(--neon-cyan)">💰 850</div><div class="lbl">Coins</div></div>
+      <div class="stat-box"><div class="val" style="color:var(--neon-green)">✅ 127</div><div class="lbl">Done</div></div>
+      <div class="stat-box"><div class="val" style="color:var(--neon-purple)">🏅 23</div><div class="lbl">Badges</div></div>
+    </div>
+    <div class="badges-row" style="margin-top:14px;">
+      <div class="badge">❤️</div><div class="badge">🔬</div><div class="badge">🎨</div><div class="badge">📚</div>
+      <div class="badge">💪</div><div class="badge">🔥</div><div class="badge">⭐</div><div class="badge">⚡</div>
+    </div>
+    <div class="leaderboard">
+      <div style="font-weight:800;margin:14px 0 10px;font-size:0.88rem;">🏆 Leaderboard</div>
+      <div class="lb-item"><div class="lb-rank gold">1</div><div class="lb-avatar">👧</div><div class="lb-name">Aria S.</div><div class="lb-xp">⚡ 4,200 XP</div></div>
+      <div class="lb-item"><div class="lb-rank silver">2</div><div class="lb-avatar">👦</div><div class="lb-name">Rohan M.</div><div class="lb-xp">⚡ 3,870 XP</div></div>
+      <div class="lb-item" style="background:rgba(0,207,255,0.08);border:1px solid rgba(0,207,255,0.2);"><div class="lb-rank bronze">3</div><div class="lb-avatar">🧒</div><div class="lb-name">You</div><div class="lb-xp">⚡ 2,340 XP</div></div>
+      <div class="lb-item"><div class="lb-rank">4</div><div class="lb-avatar">👧</div><div class="lb-name">Priya K.</div><div class="lb-xp">⚡ 2,100 XP</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div class="center">
+    <div class="section-label">Creative Community</div>
+    <h2 class="section-title">Share Your <span class="highlight">Creations</span></h2>
+    <p class="section-sub">Drawings, LEGO, crafts, science projects & more</p>
+  </div>
+  <div class="community-grid" id="communityGrid"></div>
+</section>
+
+<!-- SAFETY -->
+<section id="safety">
+  <div class="section-label">AI Safety System</div>
+  <h2 class="section-title">Futuristic <span class="highlight">Safety Shield</span></h2>
+  <p class="section-sub">Multi-layer AI protection that never sleeps.</p>
+  <div class="safety-scanner">
+    <div class="scanner-line"></div>
+    <div class="scanner-title">🤖 AI CONTENT SCANNER — LIVE</div>
+    <div class="scanner-item"><span>"You're amazing! Keep going! 🌟"</span><span class="scanner-badge safe-badge">✅ SAFE</span></div>
+    <div class="scanner-item"><span>"Great drawing, very creative!"</span><span class="scanner-badge safe-badge">✅ SAFE</span></div>
+    <div class="scanner-item"><span>[Toxic content detected]</span><span class="scanner-badge block-badge">🚫 BLOCKED</span></div>
+    <div class="scanner-item"><span>"Wow, what did you use for that?"</span><span class="scanner-badge safe-badge">✅ SAFE</span></div>
+    <div class="scanner-item"><span>[Suspicious link detected]</span><span class="scanner-badge block-badge">🚫 BLOCKED</span></div>
+    <div class="scanner-item"><span>"You could try adding more color!"</span><span class="scanner-badge safe-badge">✅ SAFE</span></div>
+  </div>
+  <div class="ai-stats">
+    <div class="ai-stat"><div class="perc">99.9%</div><div class="desc">Toxic Content Blocked</div></div>
+    <div class="ai-stat"><div class="perc">0ms</div><div class="desc">Response Time</div></div>
+    <div class="ai-stat"><div class="perc">24/7</div><div class="desc">Always Active</div></div>
+    <div class="ai-stat"><div class="perc">40+</div><div class="desc">Languages Scanned</div></div>
+  </div>
+  <div class="safety-features">
+    <div class="safety-feat"><div class="safety-feat-icon">🤖</div><div class="safety-feat-body"><h4>Toxic Comment Detection</h4><p>Multi-layer NLP models scan every comment in milliseconds, before kids ever see it.</p></div></div>
+    <div class="safety-feat"><div class="safety-feat-icon">🛡️</div><div class="safety-feat-body"><h4>Anti-Bullying System</h4><p>Behavioral AI tracks patterns to detect and neutralize bullying across interactions.</p></div></div>
+    <div class="safety-feat"><div class="safety-feat-icon">👶</div><div class="safety-feat-body"><h4>Child-Safe Algorithm</h4><p>Our recommendation engine is trained specifically on age-appropriate content.</p></div></div>
+    <div class="safety-feat"><div class="safety-feat-icon">👨‍👩‍👧</div><div class="safety-feat-body"><h4>Parent Control Center</h4><p>Full parental visibility with one-tap controls for content, contacts, and time limits.</p></div></div>
+  </div>
+</section>
+
+<!-- SUCCESS STORIES -->
+<section id="stories">
+  <div class="center">
+    <div class="section-label">Success Stories</div>
+    <h2 class="section-title">Learn From <span class="highlight">Legends</span></h2>
+    <p class="section-sub">Animated life stories to ignite every young mind</p>
+  </div>
+  <div class="scroll-hint" style="margin-top:8px;">👈 Swipe to explore</div>
+  <div class="stories-scroll">
+    <div class="story-card">
+      <span class="story-avatar">👩‍🔬</span>
+      <div class="story-name">Marie Curie</div>
+      <div class="story-role">Scientist · Nobel Prize Winner</div>
+      <p class="story-desc">Born into poverty, Marie never gave up on her love for science. She became the first woman to win a Nobel Prize — and then won another.</p>
+      <div class="story-quote">"Nothing in life is to be feared, only understood."</div>
+    </div>
+    <div class="story-card">
+      <span class="story-avatar">🏀</span>
+      <div class="story-name">Michael Jordan</div>
+      <div class="story-role">Athlete · 6× NBA Champion</div>
+      <p class="story-desc">Cut from his high school team, Jordan used every rejection as fuel. His legendary work ethic turned failure into the greatest basketball career ever.</p>
+      <div class="story-quote">"I've failed over and over — and that is why I succeed."</div>
+    </div>
+    <div class="story-card">
+      <span class="story-avatar">💡</span>
+      <div class="story-name">Thomas Edison</div>
+      <div class="story-role">Inventor · 1,093 Patents</div>
+      <p class="story-desc">Called "too stupid to learn" by teachers, Edison experimented 1,000 times before inventing the lightbulb. Every failure was finding what didn't work.</p>
+      <div class="story-quote">"Genius is 1% inspiration, 99% perspiration."</div>
+    </div>
+    <div class="story-card">
+      <span class="story-avatar">🎨</span>
+      <div class="story-name">Frida Kahlo</div>
+      <div class="story-role">Artist · Cultural Icon</div>
+      <p class="story-desc">Confined to bed after an accident, Frida turned pain into paint. Her vibrant artworks made her one of the most celebrated artists in history.</p>
+      <div class="story-quote">"I paint flowers so they will not die."</div>
+    </div>
+  </div>
+</section>
+
+<!-- PARENT DASHBOARD -->
+<section id="parents">
+  <div class="section-label">Parent Dashboard</div>
+  <h2 class="section-title">You're Always <span class="highlight">In Control</span></h2>
+  <p class="section-sub">Full visibility, powerful controls, and peace of mind.</p>
+  <div class="parent-features">
+    <div class="parent-feat"><div class="pf-icon">⏱️</div><div class="pf-text"><h4>Screen Time Reports</h4><p>Daily, weekly, and monthly usage breakdowns with healthy limits.</p></div></div>
+    <div class="parent-feat"><div class="pf-icon">👁️</div><div class="pf-text"><h4>Content Monitoring</h4><p>See exactly what your child watches and engages with in real-time.</p></div></div>
+    <div class="parent-feat"><div class="pf-icon">📊</div><div class="pf-text"><h4>Learning Analytics</h4><p>Track skill progress, streaks, and challenges with beautiful charts.</p></div></div>
+    <div class="parent-feat"><div class="pf-icon">😊</div><div class="pf-text"><h4>Emotional Wellness</h4><p>Daily mood reports and wellness signals to support mental health.</p></div></div>
+    <div class="parent-feat"><div class="pf-icon">🔒</div><div class="pf-text"><h4>Safe Mode & Controls</h4><p>One-tap access levels, contact whitelists, and content toggles.</p></div></div>
+  </div>
+  <div class="parent-dashboard">
+    <div class="dash-header">
+      <div class="dash-title">📱 Parent Dashboard</div>
+      <div class="dash-live"><div class="dash-live-dot"></div>Live</div>
+    </div>
+    <div class="child-card">
+      <div class="child-ava">👧</div>
+      <div class="child-info">
+        <div class="child-name">Ananya · Age 10</div>
+        <div class="child-status">✅ Study Mode</div>
+        <div class="screen-bar"><div class="screen-fill" style="width:42%"></div></div>
+        <div class="screen-label"><span>1h 42m used</span><span>Limit: 4h</span></div>
+      </div>
+    </div>
+    <div class="child-card">
+      <div class="child-ava">👦</div>
+      <div class="child-info">
+        <div class="child-name">Arjun · Age 13</div>
+        <div class="child-status">🎨 Creative Community</div>
+        <div class="screen-bar"><div class="screen-fill" style="width:65%"></div></div>
+        <div class="screen-label"><span>2h 36m used</span><span>Limit: 4h</span></div>
+      </div>
+    </div>
+    <div class="dash-charts">
+      <div class="dash-chart">
+        <div class="dash-chart-title">Weekly Activity</div>
+        <div class="mini-bars">
+          <div class="mini-bar" style="height:40%"></div>
+          <div class="mini-bar" style="height:60%"></div>
+          <div class="mini-bar" style="height:55%"></div>
+          <div class="mini-bar" style="height:90%"></div>
+          <div class="mini-bar" style="height:70%"></div>
+          <div class="mini-bar" style="height:100%"></div>
+          <div class="mini-bar" style="height:80%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.6rem;color:var(--text2);margin-top:4px;">
+          <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+        </div>
+      </div>
+      <div class="dash-chart">
+        <div class="dash-chart-title">Mood This Week</div>
+        <div class="mood-items">
+          <div class="mood-item"><span>😄</span><div class="mood-bar-wrap"><div class="mood-bar" style="width:80%;background:var(--neon-green)"></div></div><span style="font-size:0.7rem">80%</span></div>
+          <div class="mood-item"><span>😊</span><div class="mood-bar-wrap"><div class="mood-bar" style="width:60%;background:var(--neon-blue)"></div></div><span style="font-size:0.7rem">60%</span></div>
+          <div class="mood-item"><span>😐</span><div class="mood-bar-wrap"><div class="mood-bar" style="width:25%;background:var(--neon-yellow)"></div></div><span style="font-size:0.7rem">25%</span></div>
+          <div class="mood-item"><span>😢</span><div class="mood-bar-wrap"><div class="mood-bar" style="width:10%;background:var(--neon-pink)"></div></div><span style="font-size:0.7rem">10%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTERS -->
+<section id="counters">
+  <div class="counters-grid">
+    <div class="counter-card"><span class="counter-icon">👧</span><span class="counter-num counter-anim" data-target="2000000">2M+</span><div class="counter-label">Happy Kids Worldwide</div></div>
+    <div class="counter-card"><span class="counter-icon">🎬</span><span class="counter-num counter-anim" data-target="50000">50K+</span><div class="counter-label">Safe Reels Created</div></div>
+    <div class="counter-card"><span class="counter-icon">🏆</span><span class="counter-num counter-anim" data-target="5000000">5M+</span><div class="counter-label">Challenges Done</div></div>
+    <div class="counter-card"><span class="counter-icon">🎨</span><span class="counter-num counter-anim" data-target="1200000">1.2M+</span><div class="counter-label">Artworks Shared</div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="center">
+    <div class="section-label">Pricing</div>
+    <h2 class="section-title">Invest in Your <span class="highlight">Child's Future</span></h2>
+    <p class="section-sub">Simple, transparent pricing — no ads, ever.</p>
+  </div>
+  <div class="scroll-hint" style="margin-top:8px;">👈 Swipe to compare plans</div>
+  <div class="pricing-scroll">
+    <div class="price-card">
+      <div class="price-name">🌱 Free Forever</div>
+      <div class="price-amount">$0<span>/mo</span></div>
+      <div class="price-period">Perfect to get started</div>
+      <div class="price-features">
+        <div class="price-feat"><span class="check">✅</span> 50 Reels per day</div>
+        <div class="price-feat"><span class="check">✅</span> 5 Challenges per week</div>
+        <div class="price-feat"><span class="check">✅</span> Basic community access</div>
+        <div class="price-feat"><span class="check">✅</span> AI Safety Shield</div>
+        <div class="price-feat"><span class="cross">✗</span> Parent Dashboard</div>
+        <div class="price-feat"><span class="cross">✗</span> AI Assistant</div>
+      </div>
+      <button class="btn-outline" style="width:100%;padding:13px;border-radius:50px;font-weight:800;" onclick="showNotif('✅','Free Plan!','Welcome to BrightLoop! 🎉')">Get Started</button>
+    </div>
+    <div class="price-card popular">
+      <div class="price-name">⭐ BrightPlus</div>
+      <div class="price-amount">$4<span>.99/mo</span></div>
+      <div class="price-period">Best for 1-2 kids</div>
+      <div class="price-features">
+        <div class="price-feat"><span class="check">✅</span> Unlimited Reels</div>
+        <div class="price-feat"><span class="check">✅</span> All Daily Challenges</div>
+        <div class="price-feat"><span class="check">✅</span> Parent Dashboard</div>
+        <div class="price-feat"><span class="check">✅</span> Competitions Entry</div>
+        <div class="price-feat"><span class="check">✅</span> Brighty AI Assistant</div>
+        <div class="price-feat"><span class="check">✅</span> 2 Child Profiles</div>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:13px;border-radius:50px;font-weight:800;border:none;" onclick="showNotif('⭐','BrightPlus!','Starting your 7-day free trial!')">Start Free Trial</button>
+    </div>
+    <div class="price-card">
+      <div class="price-name">👨‍👩‍👧‍👦 Family Pro</div>
+      <div class="price-amount">$9<span>.99/mo</span></div>
+      <div class="price-period">Perfect for larger families</div>
+      <div class="price-features">
+        <div class="price-feat"><span class="check">✅</span> Everything in BrightPlus</div>
+        <div class="price-feat"><span class="check">✅</span> Up to 5 Child Profiles</div>
+        <div class="price-feat"><span class="check">✅</span> Advanced Analytics</div>
+        <div class="price-feat"><span class="check">✅</span> Priority Support</div>
+        <div class="price-feat"><span class="check">✅</span> Custom Challenges</div>
+      </div>
+      <button class="btn-outline" style="width:100%;padding:13px;border-radius:50px;font-weight:800;" onclick="showNotif('👨‍👩‍👧‍👦','Family Pro!','Best value for big families!')">Get Family Plan</button>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="center">
+    <div class="section-label">Testimonials</div>
+    <h2 class="section-title">Loved by <span class="highlight">Families Worldwide</span></h2>
+  </div>
+  <div class="scroll-hint" style="margin-top:8px;">👈 Swipe to read more</div>
+  <div class="test-scroll">
+    <div class="test-card"><div class="test-stars">★★★★★</div><p class="test-text">"BrightLoop completely changed how my daughter uses the internet. She spends time learning and creating instead of mindless scrolling. A true miracle for parents!"</p><div class="test-profile"><div class="test-ava">👩</div><div><div class="test-name">Priya Sharma</div><div class="test-role">Mom of 10-year-old · Mumbai</div></div></div></div>
+    <div class="test-card"><div class="test-stars">★★★★★</div><p class="test-text">"My son went from random YouTube to posting his science experiments. His confidence has grown so much. The parent dashboard is amazing!"</p><div class="test-profile"><div class="test-ava">👨</div><div><div class="test-name">David Chen</div><div class="test-role">Dad of 12-year-old · Singapore</div></div></div></div>
+    <div class="test-card"><div class="test-stars">★★★★★</div><p class="test-text">"As a teacher, I recommend BrightLoop to all parents. The learning paths are brilliant, the content is genuinely educational, and kids actually WANT to use it."</p><div class="test-profile"><div class="test-ava">👩‍🏫</div><div><div class="test-name">Ms. Sarah Williams</div><div class="test-role">Primary School Teacher · London</div></div></div></div>
+    <div class="test-card"><div class="test-stars">★★★★★</div><p class="test-text">"BrightLoop is my favorite app! I got 500 likes on my drawing and it made me so happy 🎨"</p><div class="test-profile"><div class="test-ava">🧒</div><div><div class="test-name">Zara, Age 11</div><div class="test-role">Artist & Challenge Champion</div></div></div></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="center">
+    <div class="section-label">FAQ</div>
+    <h2 class="section-title">Got <span class="highlight">Questions?</span></h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What age group is BrightLoop for?<span class="faq-icon">+</span></div><div class="faq-a">BrightLoop is for children aged 6–17. We have age-specific tiers: Little Brights (6-9), Junior Brights (10-13), and Teen Brights (14-17), each with appropriately curated content.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How does the AI safety system work?<span class="faq-icon">+</span></div><div class="faq-a">Our multi-layer AI Safety Shield uses NLP, computer vision, and behavioral analysis to review every piece of content in real-time before it reaches any child. Human moderators handle edge cases 24/7.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can my child interact with strangers?<span class="faq-icon">+</span></div><div class="faq-a">By default, children can only receive comments from verified creators and their approved friend list. Direct messaging is disabled by default and requires parental approval to enable.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is there advertising on BrightLoop?<span class="faq-icon">+</span></div><div class="faq-a">Absolutely not. BrightLoop is 100% ad-free. We never sell user data to third parties. Our business model is purely subscription-based.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can I cancel my subscription anytime?<span class="faq-icon">+</span></div><div class="faq-a">Yes! Cancel anytime with no penalties. Your account reverts to the free tier at the end of your billing period, and you keep all earned badges and XP forever.</div></div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter" style="background:var(--bg2)">
+  <div class="newsletter-box">
+    <h2>Stay in the Loop! ✨</h2>
+    <p>Get parenting tips, updates, and monthly safety guides.</p>
+    <div class="nl-form">
+      <input class="nl-input" type="email" placeholder="your@email.com" id="nlEmail"/>
+      <button class="nl-btn" onclick="handleNewsletter()">Subscribe Free →</button>
+    </div>
+  </div>
+</section>
+
+<!-- APP DOWNLOAD -->
+<section id="app">
+  <div class="section-label">Download the App</div>
+  <h2 class="section-title">Bright Futures in Your <span class="highlight">Pocket</span></h2>
+  <p class="section-sub">Give your child the most positive, educational, and safe digital experience ever created.</p>
+  <div class="app-btns">
+    <button class="app-btn" onclick="showNotif('📱','App Store','Redirecting to App Store...')"><span class="app-btn-icon">🍎</span><div class="app-btn-text"><div class="store">Download on the</div><div class="name">App Store</div></div></button>
+    <button class="app-btn" onclick="showNotif('🤖','Play Store','Redirecting to Google Play...')"><span class="app-btn-icon">▶️</span><div class="app-btn-text"><div class="store">Get it on</div><div class="name">Google Play</div></div></button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <span class="footer-logo">🌟 BrightLoop</span>
+    <p>The world's safest social media for kids. Building brighter futures, one bright moment at a time.</p>
+    <div class="footer-socials">
+      <a class="social-btn" href="#" title="Twitter">🐦</a>
+      <a class="social-btn" href="#" title="Instagram">📸</a>
+      <a class="social-btn" href="#" title="YouTube">▶️</a>
+      <a class="social-btn" href="#" title="Facebook">👥</a>
+    </div>
+  </div>
+  <div class="footer-links">
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="#features">Features</a>
+      <a href="#reels">Reels</a>
+      <a href="#challenges">Challenges</a>
+      <a href="#community">Community</a>
+    </div>
+    <div class="footer-col">
+      <h4>Parents</h4>
+      <a href="#parents">Dashboard</a>
+      <a href="#safety">Safety</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#about">About</a>
+      <a href="#">Blog</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+    <div class="footer-col">
+      <h4>Download</h4>
+      <a href="#">App Store</a>
+      <a href="#">Google Play</a>
+      <a href="#">Newsletter</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 BrightLoop Inc. Made with ❤️ for every bright kid on Earth.</p>
+    <div class="footer-badges">
+      <span class="f-badge">✅ COPPA</span>
+      <span class="f-badge">🛡️ GDPR</span>
+      <span class="f-badge">🏆 Award Winning</span>
+    </div>
+  </div>
+</footer>
+
+<!-- BRIGHTY AI -->
+<button class="brighty-btn" id="brightyBtn" onclick="toggleBrighty()">
+  <div class="brighty-pulse"></div>
+  🤖
+</button>
+<div class="brighty-chat" id="brightyChat">
+  <div class="brighty-header">
+    <div class="brighty-ava">🤖</div>
+    <div><div class="brighty-name">Brighty AI</div><div class="brighty-sub">Your friendly learning companion!</div></div>
+    <button class="brighty-close" onclick="toggleBrighty()">✕</button>
+  </div>
+  <div class="brighty-msgs" id="brightyMsgs">
+    <div class="msg ai">Hi there! 👋 I'm Brighty! I'm here to help you learn, stay motivated, and have an amazing time on BrightLoop! What would you like to do? 🌟</div>
+  </div>
+  <div class="brighty-suggestions">
+    <button class="sug-btn" onclick="brightyQuick('Motivate me!')">🌟 Motivate me!</button>
+    <button class="sug-btn" onclick="brightyQuick('Give me a challenge!')">🏆 Challenge me!</button>
+    <button class="sug-btn" onclick="brightyQuick('Give me a learning tip!')">💡 Tip</button>
+    <button class="sug-btn" onclick="brightyQuick('What can I create today?')">🎨 Create idea</button>
+  </div>
+  <div class="brighty-input-row">
+    <input class="brighty-input" id="brightyInput" placeholder="Ask Brighty anything..." onkeydown="if(event.key==='Enter')sendBrighty()"/>
+    <button class="brighty-send" onclick="sendBrighty()">➤</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <a href="#hero" class="active" onclick="setActive(this)"><span class="icon">🏠</span>Home</a>
+  <a href="#reels" onclick="setActive(this)"><span class="icon">🎬</span>Reels</a>
+  <a href="#challenges" onclick="setActive(this)"><span class="icon">🏆</span>Challenges</a>
+  <a href="#community" onclick="setActive(this)"><span class="icon">🎨</span>Create</a>
+  <a href="#parents" onclick="setActive(this)"><span class="icon">👨‍👩‍👧</span>Parents</a>
+</nav>
+
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆️</button>
+
+<script>
+// LOADER
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    setTimeout(startNotifications, 800);
+    animateCounters();
+  }, 2000);
+});
+
+// PARTICLES
+(function(){
+  const c = document.getElementById('particles');
+  const cols = ['#00cfff','#b044ff','#ff44aa','#00ffe0','#44ff88','#ffdd44'];
+  for(let i=0;i<15;i++){
+    const p = document.createElement('div');
+    p.className='particle';
+    const s = Math.random()*5+2;
+    p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s;`;
+    c.appendChild(p);
+  }
+})();
+
+// THEME
+let isDark = true;
+function toggleTheme(){
+  isDark=!isDark;
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  document.getElementById('themeToggle').textContent=isDark?'🌙':'☀️';
+}
+
+// DRAWER
+function toggleDrawer(){
+  const d=document.getElementById('drawer');
+  const h=document.getElementById('hamburger');
+  d.classList.toggle('open');
+  h.classList.toggle('open');
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+document.addEventListener('click',e=>{
+  const drawer=document.getElementById('drawer');
+  const hamburger=document.getElementById('hamburger');
+  if(drawer.classList.contains('open')&&!drawer.contains(e.target)&&!hamburger.contains(e.target)){
+    closeDrawer();
+  }
+});
+
+// REEL CATS
+document.querySelectorAll('.reel-cat').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.reel-cat').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+// GENERATE REELS
+const reelData=[
+  {emoji:'🌟',title:'5 Steps to Believe in Yourself',creator:'MindCoachKids',likes:'12.4K',duration:'0:58',from:'#ff44aa22',to:'#b044ff22'},
+  {emoji:'🔬',title:'Why Do Stars Twinkle?',creator:'ScienceWithAna',likes:'8.2K',duration:'1:12',from:'#00cfff22',to:'#44ff8822'},
+  {emoji:'❤️',title:'The Boy Who Made His City Smile',creator:'KindnessTV',likes:'21K',duration:'2:05',from:'#ffdd4422',to:'#ff44aa22'},
+  {emoji:'🎨',title:'Draw a Dragon in 60 Seconds!',creator:'ArtBlastKids',likes:'34K',duration:'1:02',from:'#b044ff22',to:'#00ffe022'},
+  {emoji:'💪',title:'Morning Stretch for Kids',creator:'FitKidsClub',likes:'7.8K',duration:'3:20',from:'#44ff8822',to:'#00cfff22'},
+  {emoji:'📜',title:'Who Was Cleopatra Really?',creator:'HistoryJuniors',likes:'15.2K',duration:'2:45',from:'#ffdd4422',to:'#b044ff22'},
+  {emoji:'💡',title:'Turn a Box Into a Castle!',creator:'CreativeHacks',likes:'9.4K',duration:'1:38',from:'#00ffe022',to:'#ff44aa22'},
+  {emoji:'📚',title:'How I Study Without Burnout',creator:'StudyWithRiya',likes:'18K',duration:'2:10',from:'#00cfff22',to:'#b044ff22'},
+];
+const rg=document.getElementById('reelsGrid');
+reelData.forEach(r=>{
+  rg.innerHTML+=`<div class="reel-card" onclick="showNotif('🎬','Now Playing','${r.title}')">
+    <div class="reel-thumb" style="background:linear-gradient(135deg,${r.from},${r.to})">${r.emoji}</div>
+    <div class="reel-safe">✅ SAFE</div>
+    <div class="reel-play-btn">▶️</div>
+    <div class="reel-duration">${r.duration}</div>
+    <div class="reel-overlay">
+      <div class="reel-title">${r.title}</div>
+      <div class="reel-meta"><span>❤️ ${r.likes}</span><span>💬 1.2K</span></div>
+      <div class="reel-creator">@${r.creator}</div>
+    </div>
+  </div>`;
+});
+
+// GENERATE CHALLENGES
+const challenges=[
+  {icon:'📚',title:'Read 10 Pages Today',xp:'+50 XP',prog:70,status:'active'},
+  {icon:'🧹',title:'Help Your Parents',xp:'+80 XP',prog:0,status:'new'},
+  {icon:'🦸',title:'Draw a Superhero',xp:'+60 XP',prog:100,status:'active'},
+  {icon:'📖',title:'Learn 5 New Words',xp:'+40 XP',prog:40,status:'active'},
+  {icon:'💧',title:'Drink 8 Glasses of Water',xp:'+30 XP',prog:62,status:'active'},
+  {icon:'🤗',title:'Act of Kindness',xp:'+100 XP',prog:0,status:'new'},
+];
+const cl=document.getElementById('challengeList');
+challenges.forEach(c=>{
+  cl.innerHTML+=`<div class="challenge-card" onclick="showNotif('🏆','Challenge Started!','${c.title}')">
+    <div class="ch-icon">${c.icon}</div>
+    <div class="ch-info">
+      <div class="ch-title">${c.title}</div>
+      <div class="ch-xp">${c.xp}</div>
+      <div class="ch-bar-wrap"><div class="ch-bar" style="width:${c.prog}%"></div></div>
+    </div>
+    <div class="ch-status ${c.status}">${c.status==='active'?'🔥 Active':'✨ New'}</div>
+  </div>`;
+});
+
+// GENERATE COMMUNITY POSTS
+const posts=[
+  {emoji:'🎨',bg:'#b044ff22',name:'Aria S.',handle:'@ariacreates',title:'My Galaxy Painting 🌌',cats:['Digital Art','Space'],likes:'1.2K',comments:'89'},
+  {emoji:'🤖',bg:'#00cfff22',name:'Rohan M.',handle:'@rohanbots',title:'My LEGO Robot v3!',cats:['LEGO','Engineering'],likes:'2.4K',comments:'142'},
+  {emoji:'🌱',bg:'#44ff8822',name:'Priya K.',handle:'@priyagreen',title:'Mini Science Garden',cats:['Science','Nature'],likes:'867',comments:'56'},
+  {emoji:'✏️',bg:'#ffdd4422',name:'Leo T.',handle:'@leosketchbook',title:'Anime Character Art',cats:['Drawing','Anime'],likes:'3.1K',comments:'214'},
+  {emoji:'🔬',bg:'#ff44aa22',name:'Zara J.',handle:'@zaralab',title:'DIY Volcano Experiment!',cats:['Science','DIY'],likes:'1.8K',comments:'97'},
+  {emoji:'🧩',bg:'#b044ff22',name:'Mia C.',handle:'@miacodes',title:'My First Python Game!',cats:['Coding'],likes:'2.7K',comments:'183'},
+];
+const cg=document.getElementById('communityGrid');
+posts.forEach(p=>{
+  cg.innerHTML+=`<div class="post-card">
+    <div class="post-thumb" style="background:linear-gradient(135deg,${p.bg},transparent)">${p.emoji}</div>
+    <div class="post-body">
+      <div class="post-profile">
+        <div class="post-avatar">${p.emoji}</div>
+        <div><div class="post-name">${p.name}</div><div class="post-handle">${p.handle}</div></div>
+      </div>
+      <div class="post-title">${p.title}</div>
+      <div class="post-cats">${p.cats.map(c=>`<span class="post-cat">${c}</span>`).join('')}</div>
+      <div class="post-footer"><span>❤️ ${p.likes}</span><span>💬 ${p.comments}</span></div>
+    </div>
+  </div>`;
+});
+
+// FAQ
+function toggleFaq(el){
+  el.parentElement.classList.toggle('open');
+}
+
+// NOTIFICATIONS
+function showNotif(icon,title,sub){
+  const container=document.getElementById('notifContainer');
+  const n=document.createElement('div');
+  n.className='notif';
+  n.innerHTML=`<div class="notif-icon">${icon}</div><div class="notif-text"><div class="title">${title}</div><div class="sub">${sub}</div></div>`;
+  container.appendChild(n);
+  setTimeout(()=>{n.style.transition='all 0.3s';n.style.opacity='0';n.style.transform='translateY(-20px)';setTimeout(()=>n.remove(),300);},3500);
+}
+
+function startNotifications(){
+  const notifs=[
+    ['🏆','Aria earned a badge!','Kindness Hero badge unlocked ❤️'],
+    ['🎨','New artwork posted!','Rohan shared a LEGO creation 🤖'],
+    ['⚡','Daily challenge live!','Draw a superhero — 60 XP reward 🦸'],
+    ['🌟','2M kids are learning!','Join the BrightLoop family today!'],
+  ];
+  let i=0;
+  setTimeout(function show(){
+    if(i<notifs.length){showNotif(...notifs[i++]);setTimeout(show,5000);}
+  },1500);
+}
+
+// COUNTER ANIMATION
+function animateCounters(){
+  document.querySelectorAll('.counter-anim').forEach(el=>{
+    const target=parseInt(el.getAttribute('data-target'));
+    let current=0;
+    const inc=target/60;
+    const timer=setInterval(()=>{
+      current=Math.min(current+inc,target);
+      if(target>=1000000) el.textContent=(current/1000000).toFixed(1)+'M+';
+      else if(target>=1000) el.textContent=Math.floor(current/1000)+'K+';
+      else el.textContent=Math.floor(current)+(target===99?'%':'+');
+      if(current>=target)clearInterval(timer);
+    },30);
+  });
+}
+
+// NEWSLETTER
+function handleNewsletter(){
+  const email=document.getElementById('nlEmail').value;
+  if(email&&email.includes('@')){
+    showNotif('✉️','Subscribed!','Welcome to the BrightLoop family! 🎉');
+    document.getElementById('nlEmail').value='';
+  } else {
+    showNotif('⚠️','Oops!','Please enter a valid email address.');
+  }
+}
+
+// BRIGHTY AI
+function toggleBrighty(){
+  const chat=document.getElementById('brightyChat');
+  chat.classList.toggle('open');
+  if(chat.classList.contains('open')) document.getElementById('bottomNav').style.display='none';
+  else document.getElementById('bottomNav').style.display='';
+}
+
+const brightyResponses={
+  'motivate me!':'You are AMAZING! 🌟 Every single day you show up is a win. Remember — every expert was once a beginner. Keep going, champion! Today is YOUR day to shine! ✨💪',
+  'give me a challenge!':'Here\'s your challenge: Write down 3 things you\'re grateful for and share one kind word with someone today! This earns you 50 XP and the Kindness Badge! ❤️🏆',
+  'give me a learning tip!':'Pro tip: Study for 25 minutes, then take a 5-minute break — it\'s called the Pomodoro Technique! Your brain absorbs more when it gets rest. Try it today! 🧠⚡',
+  'what can i create today?':'How about drawing your dream house of the future? Or building a mini LEGO city? Or writing a short comic strip? Every creation earns BrightCoins! 🎨🏙️',
+};
+
+function brightyQuick(text){
+  document.getElementById('brightyInput').value=text;
+  sendBrighty();
+}
+
+function sendBrighty(){
+  const input=document.getElementById('brightyInput');
+  const text=input.value.trim();
+  if(!text)return;
+  const msgs=document.getElementById('brightyMsgs');
+  msgs.innerHTML+=`<div class="msg user">${text}</div>`;
+  input.value='';
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const key=text.toLowerCase();
+    const response=brightyResponses[key]||`Great question! 🌟 "${text}" — I love your curiosity! Keep exploring and asking questions. Every question you ask makes you smarter! 💡`;
+    msgs.innerHTML+=`<div class="msg ai">${response}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  },700);
+}
+
+// BOTTOM NAV ACTIVE STATE
+function setActive(el){
+  document.querySelectorAll('.bottom-nav a').forEach(a=>a.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// BACK TO TOP
+const btt=document.getElementById('backToTop');
+window.addEventListener('scroll',()=>{
+  btt.classList.toggle('visible',window.scrollY>300);
+},{ passive:true });
+</script>
+</body>
+</html>
